@@ -51,18 +51,12 @@ fs.readdirSync(dirPath).forEach((fileName, index) => {
     const base64Data = convertFileToBase64(filePath);
     const formData = new FormData();
     formData.append("image", base64Data);
-    if (location.length > 0) {
-      let theme = themes.LIGHT;
-      if (fileName.endsWith("dark.png")) {
-        theme = theme.DARK;
-      }
-      formData.append(
-        "assetLocation",
-        snapshotlocationToThemeMap[theme]
-      );
+    const theme = fileName.endsWith("dark.png") ? themes.DARK : themes.LIGHT;
+    if (snapshotlocationToThemeMap[theme]) {
+      formData.append("assetLocation", snapshotlocationToThemeMap[theme]);
     }
-    const url =
-      "https://cloud.layer5.io/api/integrations/github/meta/artifacts";
+    const cloudUrl = (process.env.CLOUD_URL || "https://cloud.layer5.io").replace(/\/+$/, "");
+    const url = `${cloudUrl}/api/integrations/github/meta/artifacts`;
 
     const headers = {
       "Content-Type": "multipart/form-data",
@@ -78,7 +72,7 @@ fs.readdirSync(dirPath).forEach((fileName, index) => {
           console.log(response.data);
         })
         .catch((e) => {
-          console.log(e.response.data);
+          console.log(e.response?.data ?? e.message);
         });
     } else {
       console.log(null);
